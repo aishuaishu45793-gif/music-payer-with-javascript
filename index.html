@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vinyl — Music Player</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #1d1b3a;
+        --panel: #2a2750;
+        --text: #efeaff;
+        --muted: #a9a3d6;
+        --accent: #f2b134;
+        --line: #403c73;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Manrope", system-ui, sans-serif;
+        color: var(--text);
+        background: radial-gradient(circle at 20% 0%, #35306b, var(--bg) 60%);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 24px;
+        width: 100%;
+        max-width: 1000px;
+      }
+      .player,
+      .playlist {
+        background: var(--panel);
+        border-radius: 24px;
+        padding: 26px;
+      }
+      .player {
+        text-align: center;
+      }
+      .record {
+        width: 210px;
+        aspect-ratio: 1;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: repeating-radial-gradient(circle, #111 0 3px, #222 3px 5px);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 20px 40px #0006;
+        animation: spin 6s linear infinite;
+        animation-play-state: paused;
+      }
+      .record.playing {
+        animation-play-state: running;
+      }
+      .label {
+        width: 40%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1.4rem;
+        border: 6px solid #111;
+        color: #1d1b3a;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .info h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .info p {
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .eq {
+        display: flex;
+        gap: 3px;
+        justify-content: center;
+        height: 18px;
+        margin-top: 10px;
+        align-items: flex-end;
+      }
+      .eq i {
+        width: 4px;
+        background: var(--accent);
+        height: 3px;
+        border-radius: 2px;
+      }
+      .playing-eq i {
+        animation: bounce 0.8s ease-in-out infinite alternate;
+      }
+      .eq i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .eq i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      .eq i:nth-child(4) {
+        animation-delay: 0.1s;
+      }
+      .eq i:nth-child(5) {
+        animation-delay: 0.3s;
+      }
+      @keyframes bounce {
+        to {
+          height: 18px;
+        }
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0 10px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .progress input {
+        flex: 1;
+      }
+      input[type="range"] {
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+      }
+      button {
+        background: none;
+        border: 0;
+        color: var(--text);
+        font: inherit;
+        font-size: 1.3rem;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 46px;
+        height: 46px;
+      }
+      button:hover {
+        background: var(--line);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button.small {
+        font-size: 1rem;
+        width: 38px;
+        height: 38px;
+        opacity: 0.5;
+      }
+      button.small.on {
+        opacity: 1;
+        background: var(--line);
+      }
+      .play {
+        width: 62px;
+        height: 62px;
+        background: var(--accent);
+        color: var(--bg);
+        font-size: 1.5rem;
+      }
+      .play:hover {
+        background: #ffc85a;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      select {
+        background: var(--line);
+        color: var(--text);
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 8px;
+        font: inherit;
+      }
+      .playlist {
+        display: flex;
+        flex-direction: column;
+        max-height: 88vh;
+      }
+      .top {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .top input[type="search"] {
+        flex: 1;
+        min-width: 140px;
+        background: var(--line);
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: var(--text);
+        font: inherit;
+      }
+      .btn {
+        width: auto;
+        height: auto;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-size: 0.85rem;
+        background: var(--line);
+        font-weight: 600;
+      }
+      .btn:hover {
+        background: #524d8f;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .tabs button {
+        width: auto;
+        height: auto;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .tabs button.on {
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      ul {
+        list-style: none;
+        overflow-y: auto;
+        flex: 1;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      li:hover {
+        background: var(--line);
+      }
+      li.active {
+        background: var(--line);
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .dot {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        color: #1d1b3a;
+      }
+      .meta {
+        flex: 1;
+        min-width: 0;
+      }
+      .meta strong {
+        display: block;
+        font-size: 0.92rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .meta span,
+      .len,
+      .count {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      li button {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+        opacity: 0.6;
+      }
+      li button.fav {
+        color: #f27ca8;
+        opacity: 1;
+      }
+      .empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 30px 10px;
+        font-size: 0.9rem;
+      }
+      .bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--accent);
+        color: var(--bg);
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: transform 0.3s;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      .drop {
+        outline: 3px dashed var(--accent);
+        outline-offset: -12px;
+      }
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .record {
+          width: 160px;
+        }
+        .playlist {
+          max-height: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .record,
+        .eq i {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="player">
+        <div class="record" id="record">
+          <div class="label" id="label">♪</div>
+        </div>
+        <div class="info">
+          <h1 id="title">No song loaded</h1>
+          <p id="artist">Add songs to start</p>
+        </div>
+        <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="progress">
+          <span id="current">0:00</span>
+          <input
+            type="range"
+            id="seek"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Seek"
+          />
+          <span id="duration">0:00</span>
+        </div>
+        <div class="controls">
+          <button id="shuffle" class="small" title="Shuffle (S)">🔀</button>
+          <button id="back10" class="small" title="Back 10s (J)">⏪</button>
+          <button id="prev" title="Previous (←)">⏮</button>
+          <button id="play" class="play" title="Play/Pause (Space)">▶</button>
+          <button id="next" title="Next (→)">⏭</button>
+          <button id="fwd10" class="small" title="Forward 10s (L)">⏩</button>
+          <button id="repeat" class="small" title="Repeat (R)">🔁</button>
+        </div>
+        <div class="row">
+          <button id="mute" class="small" title="Mute (M)">🔊</button>
+          <input
+            type="range"
+            id="vol"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.8"
+            aria-label="Volume"
+          />
+        </div>
+        <div class="row">
+          <label
+            >Speed
+            <select id="speed">
+              <option>0.75</option>
+              <option selected>1</option>
+              <option>1.25</option>
+              <option>1.5</option>
+            </select></label
+          >
+          <label
+            >Sleep
+            <select id="sleep">
+              <option value="0">Off</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="60">60 min</option>
+            </select></label
+          >
+          <label
+            ><input type="checkbox" id="autoplay" checked /> Autoplay</label
+          >
+        </div>
+      </section>
+
+      <aside class="playlist" id="playlist">
+        <div class="top">
+          <input
+            type="search"
+            id="search"
+            placeholder="Search song, artist or film"
+          />
+          <button class="btn" id="addFiles">Add songs</button>
+          <button class="btn" id="addFolder">Add folder</button>
+          <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+          <input type="file" id="folderInput" webkitdirectory multiple hidden />
+        </div>
+        <div class="tabs">
+          <button data-tab="all" class="on">All</button>
+          <button data-tab="fav">Favorites</button>
+          <button data-tab="recent">Recently played</button>
+        </div>
+        <ul id="list"></ul>
+        <div class="bottom">
+          <span class="count" id="count"></span>
+          <select id="sort">
+            <option value="added">Order added</option>
+            <option value="title">Title A–Z</option>
+            <option value="artist">Artist A–Z</option>
+          </select>
+        </div>
+      </aside>
+    </main>
+    <div class="toast" id="toast"></div>
+    <audio id="audio" preload="metadata"></audio>
+
+    <script>
+      // ===== 1. Song list =====
+      // Demo tracks so the player works right away.
+      // Add your own songs with "Add songs" / "Add folder", or drag MP3 files onto the page.
+      // Tip: name files "Song Title - Singer - Film.mp3" and the player fills in the details.
+      let songs = [
+        {
+          title: "Demo Track 1",
+          artist: "SoundHelix",
+          film: "Demo",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        },
+        {
+          title: "Demo Track 2",
+          artist: "SoundHelix",
+          film: "Demo",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+        },
+        {
+          title: "Demo Track 3",
+          artist: "SoundHelix",
+          film: "Demo",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+        },
+      ];
+
+      // ===== 2. State + elements =====
+      const $ = (id) => document.getElementById(id);
+      const audio = $("audio"),
+        list = $("list");
+      let current = null,
+        shuffle = false,
+        repeat = "off",
+        tab = "all",
+        recent = [],
+        sleepTimer = null;
+      let favs = new Set();
+      try {
+        favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]"));
+      } catch {}
+      const saveFavs = () => {
+        try {
+          localStorage.setItem("favs", JSON.stringify([...favs]));
+        } catch {}
+      };
+
+      const fmt = (s) =>
+        !isFinite(s)
+          ? "0:00"
+          : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+      const colors = [
+        "#f2b134",
+        "#7cc6fe",
+        "#f27ca8",
+        "#8de0a6",
+        "#c3a6ff",
+        "#ff9f6b",
+      ];
+      const colorOf = (t) =>
+        colors[[...t].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+      const keyOf = (s) => s.title + "|" + s.artist;
+
+      function toast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t.timer);
+        t.timer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      // ===== 3. Which songs show in the list (tab + search + sort) =====
+      function visibleSongs() {
+        const q = $("search").value.trim().toLowerCase();
+        let arr =
+          tab === "fav"
+            ? songs.filter((s) => favs.has(keyOf(s)))
+            : tab === "recent"
+              ? recent.slice()
+              : songs.slice();
+        if (q)
+          arr = arr.filter((s) =>
+            `${s.title} ${s.artist} ${s.film}`.toLowerCase().includes(q),
+          );
+        const sort = $("sort").value;
+        if (sort !== "added" && tab !== "recent")
+          arr.sort((a, b) => a[sort].localeCompare(b[sort]));
+        return arr;
+      }
+
+      // ===== 4. Render playlist =====
+      function render() {
+        const arr = visibleSongs();
+        list.innerHTML = "";
+        $("count").textContent = `${songs.length} songs`;
+        if (!arr.length) {
+          list.innerHTML = `<li class="empty">${tab === "fav" ? "Tap ♡ on a song to add it here." : tab === "recent" ? "Songs you play will show here." : "No songs found. Add songs or change your search."}</li>`;
+          return;
+        }
+        arr.forEach((song) => {
+          const li = document.createElement("li");
+          if (song === current) li.classList.add("active");
+          const fav = favs.has(keyOf(song));
+          li.innerHTML = `<span class="dot" style="background:${colorOf(song.title)}">${song.title[0]}</span>
+      <div class="meta"><strong></strong><span></span></div>
+      <span class="len">${song.len || "--:--"}</span>
+      <button class="${fav ? "fav" : ""}" title="Favorite">${fav ? "♥" : "♡"}</button>
+      <button title="Remove">✕</button>`;
+          li.querySelector("strong").textContent = song.title; // textContent avoids HTML injection from filenames
+          li.querySelector(".meta span").textContent =
+            `${song.artist} — ${song.film}`;
+          const [favBtn, delBtn] = li.querySelectorAll("button");
+          li.addEventListener("click", () => {
+            loadSong(song);
+            play();
+          });
+          favBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleFav(song);
+          });
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeSong(song);
+          });
+          list.appendChild(li);
+          if (!song.len) {
+            // read duration once
+            const probe = new Audio();
+            probe.preload = "metadata";
+            probe.src = song.src;
+            probe.onloadedmetadata = () => {
+              song.len = fmt(probe.duration);
+              li.querySelector(".len").textContent = song.len;
+            };
+          }
+        });
+      }
+
+      // ===== 5. Load + play =====
+      function loadSong(song) {
+        current = song;
+        audio.src = song.src;
+        audio.playbackRate = +$("speed").value;
+        $("title").textContent = song.title;
+        $("artist").textContent = `${song.artist} — ${song.film}`;
+        $("label").style.background = colorOf(song.title);
+        $("label").textContent = song.title[0];
+        $("seek").value = 0;
+        $("current").textContent = "0:00";
+        $("duration").textContent = "0:00";
+        document.title = `${song.title} — Vinyl`;
+        recent = [song, ...recent.filter((s) => s !== song)].slice(0, 20);
+        if ("mediaSession" in navigator)
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: song.title,
+            artist: song.artist,
+            album: song.film,
+          });
+        render();
+      }
+      function play() {
+        if (!current) {
+          if (songs.length) loadSong(songs[0]);
+          else return toast("Add songs first");
+        }
+        audio.play().catch(() => {});
+      }
+      const togglePlay = () => (audio.paused ? play() : audio.pause());
+
+      audio.addEventListener("play", () => {
+        $("play").textContent = "⏸";
+        $("record").classList.add("playing");
+        $("eq").classList.add("playing-eq");
+      });
+      audio.addEventListener("pause", () => {
+        $("play").textContent = "▶";
+        $("record").classList.remove("playing");
+        $("eq").classList.remove("playing-eq");
+      });
+      audio.addEventListener("error", () => {
+        if (current) toast(`Can't play "${current.title}"`);
+      });
+
+      // ===== 6. Next / previous (within the list being viewed) =====
+      function queue() {
+        const v = visibleSongs();
+        return v.includes(current) ? v : songs;
+      }
+      function next(auto = false) {
+        const q = queue();
+        if (!q.length) return;
+        let i = q.indexOf(current);
+        if (shuffle && q.length > 1) {
+          let r;
+          do r = Math.floor(Math.random() * q.length);
+          while (r === i);
+          i = r;
+        } else if (i === q.length - 1 && auto && repeat === "off") {
+          audio.pause();
+          return toast("End of playlist");
+        } else i = (i + 1) % q.length;
+        loadSong(q[i]);
+        play();
+      }
+      function prev() {
+        if (audio.currentTime > 3) {
+          audio.currentTime = 0;
+          return;
+        }
+        const q = queue();
+        if (!q.length) return;
+        loadSong(q[(q.indexOf(current) - 1 + q.length) % q.length]);
+        play();
+      }
+      audio.addEventListener("ended", () => {
+        if (repeat === "one") {
+          audio.currentTime = 0;
+          play();
+        } else if ($("autoplay").checked) next(true);
+      });
+
+      // ===== 7. Progress, volume, speed, seeking =====
+      audio.addEventListener(
+        "loadedmetadata",
+        () => ($("duration").textContent = fmt(audio.duration)),
+      );
+      audio.addEventListener("timeupdate", () => {
+        if (!audio.duration) return;
+        $("seek").value = (audio.currentTime / audio.duration) * 100;
+        $("current").textContent = fmt(audio.currentTime);
+      });
+      $("seek").addEventListener("input", (e) => {
+        if (audio.duration)
+          audio.currentTime = (e.target.value / 100) * audio.duration;
+      });
+      const skip = (s) => {
+        if (audio.duration)
+          audio.currentTime = Math.min(
+            Math.max(audio.currentTime + s, 0),
+            audio.duration,
+          );
+      };
+      $("back10").onclick = () => skip(-10);
+      $("fwd10").onclick = () => skip(10);
+
+      audio.volume = $("vol").value;
+      const volIcon = () =>
+        ($("mute").textContent =
+          audio.muted || audio.volume == 0
+            ? "🔇"
+            : audio.volume < 0.5
+              ? "🔉"
+              : "🔊");
+      $("vol").addEventListener("input", (e) => {
+        audio.volume = e.target.value;
+        audio.muted = false;
+        volIcon();
+      });
+      $("mute").onclick = () => {
+        audio.muted = !audio.muted;
+        volIcon();
+      };
+      $("speed").onchange = (e) => {
+        audio.playbackRate = +e.target.value;
+        toast(`Speed ${e.target.value}x`);
+      };
+
+      // ===== 8. Shuffle, repeat, sleep timer, favorites =====
+      $("shuffle").onclick = (e) => {
+        shuffle = !shuffle;
+        e.currentTarget.classList.toggle("on", shuffle);
+        toast(`Shuffle ${shuffle ? "on" : "off"}`);
+      };
+      $("repeat").onclick = (e) => {
+        repeat = { off: "all", all: "one", one: "off" }[repeat];
+        e.currentTarget.classList.toggle("on", repeat !== "off");
+        e.currentTarget.textContent = repeat === "one" ? "🔂" : "🔁";
+        toast(`Repeat ${repeat}`);
+      };
+      $("sleep").onchange = (e) => {
+        clearTimeout(sleepTimer);
+        const m = +e.target.value;
+        if (m) {
+          sleepTimer = setTimeout(() => {
+            audio.pause();
+            e.target.value = 0;
+            toast("Sleep timer: paused");
+          }, m * 60000);
+          toast(`Pausing in ${m} min`);
+        } else toast("Sleep timer off");
+      };
+      function toggleFav(song) {
+        const k = keyOf(song);
+        favs.has(k) ? favs.delete(k) : favs.add(k);
+        saveFavs();
+        render();
+        toast(favs.has(k) ? "Added to favorites" : "Removed from favorites");
+      }
+      function removeSong(song) {
+        songs = songs.filter((s) => s !== song);
+        recent = recent.filter((s) => s !== song);
+        if (song === current) {
+          audio.pause();
+          audio.removeAttribute("src");
+          current = null;
+          $("title").textContent = "No song loaded";
+          $("artist").textContent = "Pick a song";
+        }
+        render();
+        toast("Removed");
+      }
+
+      // ===== 9. Add your own songs (files, folder, drag & drop) =====
+      function addFiles(files) {
+        const audioFiles = [...files].filter(
+          (f) =>
+            f.type.startsWith("audio/") ||
+            /\.(mp3|m4a|wav|ogg|flac)$/i.test(f.name),
+        );
+        audioFiles.forEach((f) => {
+          const [title, artist = "Unknown singer", film = "Unknown film"] =
+            f.name
+              .replace(/\.[^.]+$/, "")
+              .split(" - ")
+              .map((s) => s.trim());
+          songs.push({ title, artist, film, src: URL.createObjectURL(f) });
+        });
+        render();
+        toast(
+          audioFiles.length
+            ? `Added ${audioFiles.length} songs`
+            : "No audio files found",
+        );
+      }
+      $("addFiles").onclick = () => $("fileInput").click();
+      $("addFolder").onclick = () => $("folderInput").click();
+      $("fileInput").onchange = (e) => addFiles(e.target.files);
+      $("folderInput").onchange = (e) => addFiles(e.target.files);
+      const pl = $("playlist");
+      document.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        pl.classList.add("drop");
+      });
+      document.addEventListener("dragleave", (e) => {
+        if (!e.relatedTarget) pl.classList.remove("drop");
+      });
+      document.addEventListener("drop", (e) => {
+        e.preventDefault();
+        pl.classList.remove("drop");
+        addFiles(e.dataTransfer.files);
+      });
+
+      // ===== 10. Tabs, search, sort =====
+      document.querySelectorAll(".tabs button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll(".tabs button")
+              .forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            tab = b.dataset.tab;
+            render();
+          }),
+      );
+      $("search").oninput = render;
+      $("sort").onchange = render;
+
+      // ===== 11. Buttons, keyboard, lock-screen controls =====
+      $("play").onclick = togglePlay;
+      $("next").onclick = () => next();
+      $("prev").onclick = prev;
+      document.addEventListener("keydown", (e) => {
+        if (
+          ["INPUT", "SELECT"].includes(e.target.tagName) &&
+          e.target.type !== "range"
+        )
+          return;
+        const keys = {
+          " ": togglePlay,
+          ArrowRight: () => next(),
+          ArrowLeft: prev,
+          j: () => skip(-10),
+          l: () => skip(10),
+          ArrowUp: () => {
+            $("vol").value = Math.min(1, +$("vol").value + 0.1);
+            $("vol").dispatchEvent(new Event("input"));
+          },
+          ArrowDown: () => {
+            $("vol").value = Math.max(0, +$("vol").value - 0.1);
+            $("vol").dispatchEvent(new Event("input"));
+          },
+          m: () => $("mute").click(),
+          s: () => $("shuffle").click(),
+          r: () => $("repeat").click(),
+          f: () => current && toggleFav(current),
+        };
+        if (keys[e.key]) {
+          e.preventDefault();
+          keys[e.key]();
+        }
+      });
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.setActionHandler("play", play);
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("nexttrack", () => next());
+        navigator.mediaSession.setActionHandler("previoustrack", prev);
+      }
+
+      // ===== Start =====
+      render();
+      if (songs.length) loadSong(songs[0]);
+    </script>
+  </body>
+</html>
